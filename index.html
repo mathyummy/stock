@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💰 錢的魔法與冒險｜多幣別版</title>
+  <style>
+    :root{
+      --bg1:#667eea; --bg2:#764ba2; --ink:#2C3E50; --ink-2:#34495E; --muted:#7F8C8D;
+      --brand-1:#FF6B6B; --brand-2:#4ECDC4; --brand-3:#FFE66D;
+      --ok:#2ECC71; --warn:#E74C3C; --info:#3498DB; --card:#ffffff;
+      --soft-shadow: 0 18px 50px rgba(0,0,0,.18); --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    html { scroll-behavior: smooth; }
+    body{ margin:0; font-family: ui-rounded, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+      color: var(--ink); background: linear-gradient(135deg, var(--bg1), var(--bg2)); overflow: hidden; }
+    .slide-container{ width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; position:relative; padding:20px; }
+    .slide{ display:none; width:100%; max-width:1280px; height:calc(100vh - 140px); background:var(--card); border-radius:var(--radius);
+      padding:48px clamp(24px,3vw,56px); box-shadow: var(--soft-shadow); animation:slideIn .45s ease-out; overflow-y:auto; }
+    .slide.active{ display:flex; flex-direction:column; align-items:center; justify-content:flex-start; }
+    @keyframes slideIn{ from { opacity:0; transform: translateY(8px) } to { opacity:1; transform: translateY(0) } }
+    h1{ font-size: clamp(32px, 5.2vw, 64px); font-weight: 900; letter-spacing:.5px; line-height:1.15; margin: 4px 0 14px; text-align:center;
+      background: linear-gradient(45deg, var(--brand-1), var(--brand-2), var(--brand-3)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    h2{ font-size: clamp(26px, 3.6vw, 44px); font-weight: 800; letter-spacing:.4px; margin: 0 0 18px; color: var(--ink); text-align:center; }
+    h3{ font-size: clamp(18px, 2.4vw, 26px); font-weight: 800; margin: 6px 0 10px; }
+    p, li{ font-size: clamp(16px, 1.8vw, 20px); line-height: 1.8; color: var(--ink-2); }
+    .lead{ font-size: clamp(20px, 2.4vw, 26px); font-weight: 750; }
+    .emoji{ font-size: clamp(32px, 4.5vw, 56px); margin: 10px 0; }
+    .content{ max-width: 980px; text-align:center; }
+    .highlight{ display:inline-block; background: var(--brand-3); padding: 8px 16px; border-radius: 12px; font-weight: 800; color: var(--warn); }
+    .risk-comparison{ display:flex; gap:20px; width:100%; max-width:900px; margin-top:18px; flex-wrap:wrap; }
+    .risk-item{ text-align:center; padding:18px; border-radius:14px; flex:1; min-width:220px; }
+    .safe{ background: var(--ok); color:#fff; } .risky{ background: var(--warn); color:#fff; }
+    .chart-container{ display:flex; align-items:flex-end; justify-content:center; gap:28px; margin-top:24px; width:100%; }
+    .chart-bar{ width:110px; border-radius:12px 12px 0 0; display:flex; align-items:flex-end; justify-content:center; color:#fff; font-weight:900; padding-bottom:12px;
+      background: linear-gradient(to top, var(--info), #9B59B6); transition: transform .3s ease; }
+    .chart-bar:hover{ transform: translateY(-4px) }
+    .bar1{ height:84px } .bar2{ height:166px } .bar3{ height:248px }
+    .navigation{ position:fixed; inset-block-end:20px; inset-inline:0; display:flex; justify-content:space-between; padding:0 28px; z-index:1000; pointer-events:none; }
+    .navigation button{ pointer-events:auto; }
+    button{ padding: 12px 26px; font-size: 1rem; font-weight: 800; border:none; border-radius: 999px; cursor:pointer; transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+    .btn-prev{ background:#95A5A6; color:#fff; } .btn-next{ background: linear-gradient(45deg, var(--brand-1), var(--brand-2)); color:#fff; }
+    button:hover:not(:disabled){ transform: translateY(-2px); box-shadow:0 14px 26px rgba(0,0,0,.22); }
+    button:disabled{ opacity:.55; cursor:not-allowed; }
+    .page-indicator{ position:fixed; top:18px; right:28px; background:#fff; padding:10px 20px; border-radius: 999px; font-weight: 850; box-shadow: 0 8px 20px rgba(0,0,0,.14); z-index:1000; }
+    .interactive-game{ background:#F8F9FA; padding:22px; border-radius:16px; margin-top:16px; width:100%; max-width:900px; }
+    .calculator{ background:#fff; padding:18px; border-radius:12px; margin:14px 0; }
+    .calc-row{ display:flex; align-items:center; justify-content:center; margin:10px 0; gap:12px; flex-wrap:wrap; }
+    .calc-label{ font-size:1.05rem; font-weight: 800; min-width: 92px; letter-spacing:.2px; }
+    input[type="number"], select{ padding:10px 14px; font-size:1.05rem; border: 2px solid #e8e8e8; border-radius:10px; width:180px; font-weight:700; outline:none; }
+    input[type="number"]:focus, select:focus{ border-color: var(--info); box-shadow:0 0 0 3px rgba(52,152,219,.15) }
+    .calc-btn{ background: var(--info); color:#fff; padding:12px 20px; font-size:1.05rem; margin-top:8px; border-radius:12px; }
+    .result-box{ background:#E8F5E9; padding:14px; border-radius:10px; margin-top:12px; font-weight:800; color:var(--ok); }
+    .warning-box{ background:#FFE5E5; padding:14px; border-radius:10px; margin-top:10px; font-weight:700; color:var(--warn); }
+    .game-controls{ display:flex; gap:12px; justify-content:center; margin-top:12px; flex-wrap:wrap; }
+    .game-btn{ padding:12px 20px; font-size:1.05rem; border-radius:14px; font-weight:800; }
+    .buy-btn{ background: var(--ok); color:#fff; } .sell-btn{ background: var(--warn); color:#fff; }
+    .game-result{ font-weight:800; margin-top:12px; padding:12px; border-radius:10px; background:#fff; min-height:48px; }
+    .profit{ color: var(--ok); } .loss{ color: var(--warn); }
+    .list-style{ text-align:left; } .list-style ul{ padding-left: 0; list-style:none; } .list-style li{ margin: 10px 0; }
+    .stock-info{ display:flex; gap:18px; justify-content:center; margin:18px 0; flex-wrap:wrap; }
+    .stock-card{ background:#fff; padding:18px; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,.08); min-width:200px; }
+    .stock-name{ font-weight:900; color:var(--ink); margin-bottom:8px; } .stock-price{ font-size:1.6rem; font-weight:900; color: var(--info); }
+    .holdings-display{ background:#fff; padding:12px; border-radius:10px; margin:10px 0; font-weight:700; }
+    .price-display{ font-weight:900; margin:10px 0; padding:12px; background:#fff; border-radius:10px; }
+    table.holdings-table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:12px; background:#fff; box-shadow:0 4px 10px rgba(0,0,0,.05); }
+    table.holdings-table th, table.holdings-table td{ padding:10px 12px; text-align:center; }
+    table.holdings-table th{ background:#F1F5F9; font-weight:900; }
+    table.holdings-table td{ border-top:1px solid #EEF2F7; }
+  </style>
+</head>
+<body>
+  <div class="page-indicator"><span id="currentPage">1</span> / <span id="totalPages">13</span></div>
+
+  <div class="slide-container">
+    <!-- 1 Welcome -->
+    <section class="slide active" id="welcome">
+      <div class="emoji">🎩✨💰</div>
+      <h1>錢的魔法與冒險</h1>
+      <p class="lead">國中生的理財課</p>
+    </section>
+
+    <!-- 2 Teaser -->
+    <section class="slide" id="teaser">
+      <div class="emoji">🤩</div>
+      <h2>你敢不敢?</h2>
+      <div class="content">
+        <p style="margin-bottom: 14px;">把錢給我保管一年</p>
+        <p class="highlight" style="font-size: 1.4em; margin: 16px 0;">保證多給你 10%!</p>
+        <p style="color: var(--muted); margin-top: 10px;">你會相信嗎?</p>
+      </div>
+    </section>
+
+    <!-- 3 錢的旅館 -->
+    <section class="slide" id="bank">
+      <div class="emoji">🏦🔒</div>
+      <h2>第一站：錢的旅館</h2>
+      <div class="content">
+        <p class="lead" style="margin-bottom: 14px;">錢放在銀行</p>
+        <p>✅ 超級安全!</p>
+        <p>❌ 利息很少...</p>
+      </div>
+    </section>
+
+    <!-- 4 定存 -->
+    <section class="slide" id="deposit">
+      <h2>定存的真相</h2>
+      <div class="risk-comparison">
+        <div class="risk-item safe">
+          <div class="emoji">🔒</div>
+          <h3>超級安全</h3>
+          <p>低風險</p>
+        </div>
+        <div class="risk-item risky">
+          <div class="emoji">📉</div>
+          <h3>賺得很少</h3>
+          <p>低報酬</p>
+        </div>
+      </div>
+
+      <div class="interactive-game" style="max-width: 720px;">
+        <p class="lead" style="margin-bottom: 10px;">💰 定存計算機（帳面數字）</p>
+        <div class="calculator">
+          <div class="calc-row">
+            <span class="calc-label">本金：</span>
+            <input type="number" id="principal" value="10000" min="0" />
+            <span>元</span>
+          </div>
+          <div class="calc-row">
+            <span class="calc-label">年利率：</span>
+            <input type="number" id="rate" value="1.5" step="0.1" min="0" />
+            <span>%</span>
+          </div>
+          <div class="calc-row">
+            <span class="calc-label">存放年期：</span>
+            <select id="years">
+              <option value="1">1年</option>
+              <option value="2">2年</option>
+              <option value="3">3年</option>
+              <option value="5">5年</option>
+              <option value="10">10年</option>
+            </select>
+          </div>
+          <button class="calc-btn" onclick="calculateDeposit()">計算利息</button>
+          <div id="depositResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 通貨膨脹 -->
+    <section class="slide" id="inflation">
+      <div class="emoji">👻💨</div>
+      <h2>通貨膨脹：錢的隱形小偷</h2>
+      <div class="content">
+        <p class="lead" style="margin-bottom:10px;">錢的價值會越來越低!</p>
+        <p class="highlight">通膨率 = 物價上漲的速度</p>
+        <p style="color: var(--muted); margin-top:10px;">如果通膨率 &gt; 銀行利率，帳面賺錢也可能在貶值</p>
+      </div>
+      <div class="interactive-game">
+        <p class="lead" style="margin-bottom:10px;">📉 購買力計算機</p>
+        <div class="calculator">
+          <div class="calc-row">
+            <span class="calc-label">本金：</span>
+            <input type="number" id="infPrincipal" value="10000" min="0" />
+            <span>元</span>
+          </div>
+          <div class="calc-row">
+            <span class="calc-label">通膨率：</span>
+            <input type="number" id="inflationRate" value="3" step="0.1" min="0" />
+            <span>%</span>
+          </div>
+          <div class="calc-row">
+            <span class="calc-label">計算年期：</span>
+            <select id="infYears">
+              <option value="1">1年</option>
+              <option value="2">2年</option>
+              <option value="3">3年</option>
+              <option value="5">5年</option>
+              <option value="10">10年</option>
+            </select>
+          </div>
+          <button class="calc-btn" onclick="calculateInflation()">計算購買力變化</button>
+          <div id="inflationResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="be-boss">
+      <div class="emoji">📈👑</div>
+      <h2>第二站：我是老闆!</h2>
+      <div class="content">
+        <p class="lead" style="margin-bottom:12px;">買股票 = 成為公司的小股東</p>
+        <div class="emoji">🥤</div>
+        <p style="color:var(--muted)">擁有一小部分的公司</p>
+      </div>
+    </section>
+
+    <section class="slide" id="stock-what">
+      <h2>股票：錢的競技場</h2>
+      <div class="content list-style" style="max-width: 640px;">
+        <p class="lead" style="text-align:center; margin-bottom:16px;">賺什麼？</p>
+        <ul>
+          <li>💰 公司分紅（股利）</li>
+          <li>📈 買賣價差</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide" id="stock-price">
+      <h2>股票價格是什麼?</h2>
+      <div class="content">
+        <p>一股股票要多少錢？</p>
+        <div class="stock-info">
+          <div class="stock-card">
+            <div class="stock-name">🍎 台積電</div>
+            <div class="stock-price">$950</div>
+            <p style="color:var(--muted); margin-top:6px;">一股 950 元</p>
+          </div>
+          <div class="stock-card">
+            <div class="stock-name">🏪 統一超</div>
+            <div class="stock-price">$280</div>
+            <p style="color:var(--muted); margin-top:6px;">一股 280 元</p>
+          </div>
+        </div>
+        <p style="color:var(--muted); margin-top:10px;">
+          買 1 股台積電 = 950 元<br>
+          買 10 股台積電 = 9,500 元<br>
+          買 <b>一張</b> (1000 股) 台積電 = <b>950,000 元</b>
+        </p>
+      </div>
+    </section>
+
+    <section class="slide" id="stock-game">
+      <div class="emoji">🎢</div>
+      <h2>股票的風險</h2>
+      <div class="risk-comparison">
+        <div class="risk-item safe">
+          <div class="emoji">🚀</div>
+          <h3>可能大賺</h3>
+          <p>高報酬</p>
+        </div>
+        <div class="risk-item risky">
+          <div class="emoji">📉</div>
+          <h3>可能大賠</h3>
+          <p>高風險</p>
+        </div>
+      </div>
+      <div class="interactive-game">
+        <p class="lead">🎮 股票模擬遊戲</p>
+        <div class="price-display" id="stockPrice">當前股價: $100</div>
+        <div class="holdings-display">
+          <div>持有股數: <span id="shares" style="color:var(--info)">0</span> 股</div>
+          <div>平均成本: $<span id="avgCost" style="color:var(--warn)">0</span></div>
+          <div>總成本: $<span id="totalCost">0</span></div>
+        </div>
+        <div class="game-controls">
+          <button class="game-btn buy-btn" onclick="buyStock(1)">買入 1 股</button>
+          <button class="game-btn buy-btn" onclick="buyStock(10)">買入 10 股</button>
+          <button class="game-btn buy-btn" onclick="buyStock(1000)">買入 1 張</button>
+          <button class="game-btn sell-btn" onclick="sellStock()" id="sellBtn">賣出全部</button>
+        </div>
+        <div class="game-result" id="gameResult"></div>
+      </div>
+    </section>
+
+    <section class="slide" id="fx-intro">
+      <div class="emoji">✈️🌎</div>
+      <h2>第三站：出國去!</h2>
+      <div class="content">
+        <p class="lead" style="margin-bottom:14px;">換個國家，錢就要變身!</p>
+        <p class="highlight">匯率 = 兩種錢的交換價格</p>
+        <div style="margin-top: 18px; font-size: 2rem;">💵 ⇄ 💴 ⇄ ₩</div>
+      </div>
+    </section>
+
+    <section class="slide" id="fx-game">
+      <h2>💱 換匯計算機（多幣別）</h2>
+      <div class="interactive-game">
+        <div class="calculator">
+          <div class="price-display" id="exchangeRate">目前匯率: 1 TWD = 4.50 JPY</div>
+
+          <div class="calc-row">
+            <span class="calc-label">選擇外幣：</span>
+            <select id="targetCurrency">
+              <option value="JPY" selected>日圓 JPY</option>
+              <option value="USD">美元 USD</option>
+              <option value="KRW">韓圓 KRW</option>
+            </select>
+          </div>
+
+          <div class="calc-row">
+            <span class="calc-label">台幣金額：</span>
+            <input type="number" id="twdAmount" value="10000" min="0" />
+            <span>元</span>
+          </div>
+
+          <div class="calc-row">
+            <span class="calc-label">當前匯率：</span>
+            <input type="number" id="currentRate" value="4.5" step="0.0001" min="0" />
+            <span id="rateUnit">（單位：每 1 TWD 可換 <b>JPY</b>）</span>
+          </div>
+
+          <div class="game-controls">
+            <button class="game-btn buy-btn" onclick="buyForeign()">換匯買入</button>
+            <button class="game-btn sell-btn" onclick="sellForeign()" id="foreignSellBtn">換回台幣（賣出所選外幣）</button>
+          </div>
+
+          <div class="holdings-display" id="selectedHoldingBox">
+            <div>持有 <span id="currencyName">JPY</span>：<span id="holdingAmount" style="color:var(--info)">0</span></div>
+            <div>平均買入匯率：<span id="avgBuyRate">0</span>（每 1 TWD 可換 <span id="unitSymbol">JPY</span>）</div>
+            <div>總成本（台幣）：<span id="twdCost">0</span> 元</div>
+          </div>
+
+          <div class="game-result" id="forexResult"></div>
+
+          <h3 style="margin-top:16px;">我的外幣持有總覽</h3>
+          <table class="holdings-table">
+            <thead><tr><th>外幣</th><th>持有數量</th><th>總成本（TWD）</th><th>平均買入匯率（外幣／1 TWD）</th></tr></thead>
+            <tbody id="allHoldingsRows">
+              <tr><td>JPY</td><td id="rowJPYAmount">0</td><td id="rowJPYCost">0</td><td id="rowJPYAvg">0</td></tr>
+              <tr><td>USD</td><td id="rowUSDAmount">0</td><td id="rowUSDCost">0</td><td id="rowUSDAvg">0</td></tr>
+              <tr><td>KRW</td><td id="rowKRWAmount">0</td><td id="rowKRWCost">0</td><td id="rowKRWAvg">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="compass">
+      <div class="emoji">🌟</div>
+      <h2>理財羅盤</h2>
+      <div class="content">
+        <p class="lead" style="margin-bottom:12px;">風險與報酬比較</p>
+        <div class="chart-container">
+          <div style="text-align:center">
+            <div class="chart-bar bar1">定存</div>
+            <p class="chart-label">低風險<br />低報酬</p>
+          </div>
+          <div style="text-align:center">
+            <div class="chart-bar bar2">外匯</div>
+            <p class="chart-label">中風險<br />中報酬</p>
+          </div>
+          <div style="text-align:center">
+            <div class="chart-bar bar3">股票</div>
+            <p class="chart-label">高風險<br />高報酬</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="final">
+      <div class="emoji">🧠📖</div>
+      <h2>你的終極投資!</h2>
+      <div class="content">
+        <p class="lead" style="color:var(--warn); margin-bottom:14px;">投資你自己!</p>
+        <p>學習知識、鍛鍊技能</p>
+        <p style="color:var(--muted)">這是最穩定、報酬率最高的投資</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="navigation">
+    <button class="btn-prev" onclick="prevSlide()">◀ 上一頁</button>
+    <button class="btn-next" onclick="nextSlide()">下一頁 ▶</button>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    function slideIndexById(id){ const el = document.getElementById(id); return el ? [...slides].indexOf(el) : -1; }
+    function updateTotals(){ document.getElementById('currentPage').textContent = currentSlide + 1; document.getElementById('totalPages').textContent = slides.length; }
+    function updateSlide(){
+      slides.forEach((s,i)=> s.classList.toggle('active', i===currentSlide));
+      updateTotals();
+      const stockIdx = slideIndexById('stock-game'); const fxIdx = slideIndexById('fx-game');
+      if (currentSlide === stockIdx) startStockPriceUpdate(); else stopStockPriceUpdate();
+      if (currentSlide === fxIdx) startExchangeRateUpdate(); else stopExchangeRateUpdate();
+    }
+    function nextSlide(){ if(currentSlide < slides.length-1){ currentSlide++; updateSlide(); } }
+    function prevSlide(){ if(currentSlide > 0){ currentSlide--; updateSlide(); } }
+    document.addEventListener('keydown', e=>{ if(e.key==='ArrowRight') nextSlide(); if(e.key==='ArrowLeft') prevSlide(); });
+
+    // ===== 定存 =====
+    function calculateDeposit(){
+      const principal = parseFloat(document.getElementById('principal').value);
+      const rate = parseFloat(document.getElementById('rate').value);
+      const years = parseInt(document.getElementById('years').value);
+      if (isNaN(principal)||isNaN(rate)||principal<0||rate<0){
+        document.getElementById('depositResult').innerHTML = `<div class="warning-box">請輸入有效數值!</div>`; return;
+      }
+      const interest = principal * (rate/100) * years;
+      const total = principal + interest;
+      document.getElementById('depositResult').innerHTML = `<div class="result-box">利息收入: ${interest.toFixed(0)} 元<br>本金+利息: ${total.toFixed(0)} 元</div>`;
+    }
+
+    // ===== 通膨 =====
+    function calculateInflation(){
+      const principal = parseFloat(document.getElementById('infPrincipal').value);
+      const years = parseInt(document.getElementById('infYears').value);
+      const inflation = parseFloat(document.getElementById('inflationRate').value);
+      if (isNaN(principal)||isNaN(inflation)||principal<0||inflation<0){
+        document.getElementById('inflationResult').innerHTML = `<div class="warning-box">請輸入有效數值!</div>`; return;
+      }
+      const purchasingPower = principal / Math.pow(1 + inflation / 100, years);
+      const loss = principal - purchasingPower;
+      document.getElementById('inflationResult').innerHTML = `<div class="result-box">${years}年後，這筆錢的實際購買力 ≈ 現在的 ${purchasingPower.toFixed(0)} 元<br>購買力損失約: ${loss.toFixed(0)} 元</div><div class="warning-box">⚠️ 即使數字沒變，錢的價值卻縮水了!</div>`;
+    }
+
+    // ===== 股票模擬 =====
+    let stockPrice = 100, sharesHeld = 0, totalCost = 0, priceInterval;
+    function startStockPriceUpdate(){ updateStockPrice(); if(!priceInterval){ priceInterval = setInterval(updateStockPrice, 2000); } }
+    function stopStockPriceUpdate(){ if(priceInterval){ clearInterval(priceInterval); priceInterval=null; } }
+    function updateStockPrice(){ const change = Math.floor(Math.random()*21) - 10; stockPrice = Math.max(50, Math.min(150, stockPrice + change)); document.getElementById('stockPrice').textContent = `當前股價: $${stockPrice}`; }
+    function buyStock(q){ sharesHeld += q; totalCost += stockPrice * q; const avgCost = totalCost / sharesHeld;
+      document.getElementById('shares').textContent = sharesHeld; document.getElementById('avgCost').textContent = avgCost.toFixed(2); document.getElementById('totalCost').textContent = totalCost.toFixed(0);
+      const type = q===1000 ? '1 張' : `${q} 股`; document.getElementById('gameResult').innerHTML = `<p class="profit">✅ 買入 ${type}，價格 $${stockPrice} / 股</p>`; }
+    function sellStock(){ if (sharesHeld===0){ document.getElementById('gameResult').innerHTML = `<p class="loss">❌ 你沒有持股!</p>`; return; }
+      const avgCost = totalCost / sharesHeld; const sellValue = stockPrice * sharesHeld; const profit = sellValue - totalCost; const profitPercent = (profit / totalCost * 100).toFixed(2);
+      let html=''; if (profit>0){ html = `<p class="profit">🎉 賺了 ${profit.toFixed(0)} 元! 報酬率: ${profitPercent}%<br/>賣出 ${sharesHeld} 股，平均成本 ${avgCost.toFixed(2)} → 賣出價 ${stockPrice}</p>`; }
+      else if (profit<0){ html = `<p class="loss">😢 虧了 ${Math.abs(profit).toFixed(0)} 元... 報酬率: ${profitPercent}%<br/>賣出 ${sharesHeld} 股，平均成本 ${avgCost.toFixed(2)} → 賣出價 ${stockPrice}</p>`; }
+      else{ html = `<p>持平! 沒賺也沒賠</p>`; }
+      document.getElementById('gameResult').innerHTML = html; sharesHeld=0; totalCost=0;
+      document.getElementById('shares').textContent = '0'; document.getElementById('avgCost').textContent = '0'; document.getElementById('totalCost').textContent = '0'; }
+
+    // ===== 外匯（多幣別） =====
+    const defaults = { JPY: 4.50, USD: 0.0310, KRW: 42.00 };
+    const holdings = { JPY: 0, USD: 0, KRW: 0 };        // 外幣數量
+    const twdCosts = { JPY: 0, USD: 0, KRW: 0 };        // 以台幣計成本
+    let rateInterval;
+
+    function fmt(n, d=0){ return Number(n).toFixed(d); }
+
+    function applyCurrencyUI(){
+      const cur = document.getElementById('targetCurrency').value;
+      document.getElementById('currentRate').value = defaults[cur].toFixed(4);
+      document.getElementById('exchangeRate').textContent = `目前匯率: 1 TWD = ${defaults[cur].toFixed(4)} ${cur}`;
+      document.getElementById('rateUnit').innerHTML = `（單位：每 1 TWD 可換 <b>${cur}</b>）`;
+      document.getElementById('currencyName').textContent = cur;
+      document.getElementById('unitSymbol').textContent = cur;
+      // 顯示該幣別持有
+      document.getElementById('holdingAmount').textContent = fmt(holdings[cur], cur==='USD'? 2 : 0);
+      document.getElementById('twdCost').textContent = fmt(twdCosts[cur], 0);
+      const avg = twdCosts[cur] > 0 ? holdings[cur] / twdCosts[cur] : 0;
+      document.getElementById('avgBuyRate').textContent = fmt(avg, 4);
+    }
+
+    function startExchangeRateUpdate(){
+      applyCurrencyUI();
+      if(!rateInterval){ rateInterval = setInterval(updateExchangeRate, 3000); }
+    }
+    function stopExchangeRateUpdate(){ if(rateInterval){ clearInterval(rateInterval); rateInterval=null; } }
+    function updateExchangeRate(){
+      const cur = document.getElementById('targetCurrency').value;
+      const currentRateElement = document.getElementById('currentRate');
+      let currentRate = parseFloat(currentRateElement.value);
+      // 漲跌幅度依幣別不同（僅為教學用模擬）
+      const wiggle = { JPY: 0.15, USD: 0.0020, KRW: 1.0 }[cur];
+      let change = (Math.random()*wiggle*2 - wiggle);
+      let newRate = parseFloat((currentRate + change).toFixed(4));
+
+      // 給個合理範圍（教學用）
+      const bounds = {
+        JPY: [4.0, 5.5],
+        USD: [0.0280, 0.0345],
+        KRW: [35.0, 50.0]
+      }[cur];
+      if(newRate < bounds[0]) newRate = bounds[0];
+      if(newRate > bounds[1]) newRate = bounds[1];
+
+      currentRateElement.value = newRate.toFixed(4);
+      document.getElementById('exchangeRate').textContent = `目前匯率: 1 TWD = ${newRate.toFixed(4)} ${cur}`;
+    }
+
+    function refreshHoldingsTable(){
+      const rows = {
+        JPY: { amt: 'rowJPYAmount', cost: 'rowJPYCost', avg: 'rowJPYAvg' },
+        USD: { amt: 'rowUSDAmount', cost: 'rowUSDCost', avg: 'rowUSDAvg' },
+        KRW: { amt: 'rowKRWAmount', cost: 'rowKRWCost', avg: 'rowKRWAvg' },
+      };
+      ['JPY','USD','KRW'].forEach(c=>{
+        document.getElementById(rows[c].amt).textContent = fmt(holdings[c], c==='USD'? 2 : 0);
+        document.getElementById(rows[c].cost).textContent = fmt(twdCosts[c], 0);
+        const avg = twdCosts[c] > 0 ? holdings[c] / twdCosts[c] : 0;
+        document.getElementById(rows[c].avg).textContent = fmt(avg, 4);
+      });
+    }
+
+    function buyForeign(){
+      const cur = document.getElementById('targetCurrency').value;
+      const twdAmount = parseFloat(document.getElementById('twdAmount').value);
+      const rate = parseFloat(document.getElementById('currentRate').value);
+      if(isNaN(twdAmount)||twdAmount<=0){ document.getElementById('forexResult').innerHTML = `<p class="loss">請輸入有效金額!</p>`; return; }
+      const foreignReceived = twdAmount * rate;
+      twdCosts[cur] += twdAmount;
+      holdings[cur] += foreignReceived;
+      const avg = holdings[cur] / twdCosts[cur];
+
+      document.getElementById('holdingAmount').textContent = fmt(holdings[cur], cur==='USD'? 2 : 0);
+      document.getElementById('twdCost').textContent = fmt(twdCosts[cur], 0);
+      document.getElementById('avgBuyRate').textContent = fmt(avg, 4);
+      document.getElementById('forexResult').innerHTML = `<p class="profit">✅ 以 ${twdAmount.toFixed(0)} TWD，按 ${rate.toFixed(4)} 換得 ${fmt(foreignReceived, cur==='USD'?2:0)} ${cur}</p>`;
+      refreshHoldingsTable();
+    }
+
+    function sellForeign(){
+      const cur = document.getElementById('targetCurrency').value;
+      if (holdings[cur]===0){ document.getElementById('forexResult').innerHTML = `<p class="loss">❌ 你沒有 ${cur}!</p>`; return; }
+      const currentRate = parseFloat(document.getElementById('currentRate').value);
+      const twdReceived = holdings[cur] / currentRate;
+      const originalTwd = twdCosts[cur];
+      const avgBuyRate = holdings[cur] / originalTwd;
+      const profit = twdReceived - originalTwd;
+      const profitPercent = (profit / originalTwd * 100).toFixed(2);
+
+      let html='';
+      if (profit>0){
+        html = `<p class="profit">🎉 ${cur} 兌回台幣：賺了 ${profit.toFixed(0)} 元，報酬率 ${profitPercent}%<br/>${fmt(holdings[cur], cur==='USD'?2:0)} ${cur} → ${twdReceived.toFixed(0)} TWD<br/>平均買入 ${avgBuyRate.toFixed(4)} → 賣出 ${currentRate.toFixed(4)}</p>`;
+      }else if (profit<0){
+        html = `<p class="loss">😢 ${cur} 兌回台幣：虧了 ${Math.abs(profit).toFixed(0)} 元，報酬率 ${profitPercent}%<br/>${fmt(holdings[cur], cur==='USD'?2:0)} ${cur} → ${twdReceived.toFixed(0)} TWD<br/>平均買入 ${avgBuyRate.toFixed(4)} → 賣出 ${currentRate.toFixed(4)}</p>`;
+      }else{
+        html = `<p>持平! 沒賺也沒賠</p>`;
+      }
+      document.getElementById('forexResult').innerHTML = html;
+
+      // 清空該幣別持倉
+      holdings[cur] = 0; twdCosts[cur] = 0;
+      applyCurrencyUI();
+      refreshHoldingsTable();
+    }
+
+    document.getElementById('targetCurrency').addEventListener('change', ()=>{
+      applyCurrencyUI();
+    });
+
+    // 初始
+    updateSlide();
+  </script>
+</body>
+</html>
